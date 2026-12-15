@@ -1,4 +1,4 @@
-# Sailboat retrospective
+# Sailboat retrospective page
 
 A 3D sailboat retrospective board. Pick a part of the scene (wind, sun, anchor, rocks or island) and add notes for that part of the retro. Everyone on the same board sees the notes and each other's pointers live. Each pointer carries a small sailor and the person's name.
 
