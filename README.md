@@ -18,7 +18,7 @@ A 3D sailboat retrospective board. Pick a part of the scene (wind, sun, anchor, 
 - Anyone who has the link can read, add, edit and delete that board's notes. There is no sign-in.
 - Notes carry no name. People on the board can still see who else is there and which part each person has open, so notes are not anonymous in a small group.
 - Select your name chip to change the name others see or to start a new board. The bare address reopens the board this browser used last.
-- **Copy notes** puts the whole board on the clipboard as text.
+- **Export** saves the board as a PDF report or a Markdown file, or copies it as plain text. See [Exporting](#exporting).
 - Drag to look around, scroll or pinch to zoom, and select a part of the scene or the bar at the bottom to open its notes.
 
 ## How it works
@@ -28,9 +28,22 @@ Everything is in one file, `index.html`. There is no build step.
 - **Scene:** [three.js](https://threejs.org/) r149 from cdnjs, with custom shaders for the sea, sky and underwater view. If WebGL or three.js is unavailable the page falls back to a flat layout and notes still work.
 - **Notes:** a Supabase table, `retro_notes`, that the browser cannot touch directly. Row level security is on with no policies. The page calls three database functions (`retro_list`, `retro_save`, `retro_remove`), each scoped to the board id in the link.
 - **Who is here, and pointers:** one Supabase Realtime channel per board, `retro:<board>`. Presence carries a name, a colour and the open part. A pointer travels as a point in the 3D scene, so each viewer sees it where it belongs from their own camera. Pointers are sent only while someone else is on the board, only when the pointer really moves, at most about seven times a second, and more slowly as a board fills.
+- **Export:** made in the browser with no extra library. See [Exporting](#exporting).
 - **Fonts:** Spectral and Schibsted Grotesk from Google Fonts.
 
 The same file also runs as a Claude artifact. There it uses Claude's own shared storage and presence and never contacts Supabase.
+
+## Exporting
+
+**Export** in the header offers three ways out of a board:
+
+- **PDF report.** A designed report with a picture of the scene, a count for each part, and every note under its question. A board that fits is laid out on one page, in two columns if needed; a larger board runs over as many pages as it takes. The paper size follows the browser's language: US Letter for the United States, Canada and a few other places that use it, A4 elsewhere.
+- **Markdown file.** A heading for each part and a bullet for each note, for a wiki, GitHub or Notion. Note text is escaped so it shows as written, and links stay links.
+- **Copy as text.** The same content as plain text on the clipboard.
+
+The PDF is built in the page. Each page is drawn on a canvas, so emoji and any script in a note look the same as on screen, and stored as a picture. The same text is laid over it invisibly, so it can be selected, searched and read aloud; that hidden layer covers Latin text, so other scripts and emoji appear in the report but are not selectable. On a phone the file goes to the share sheet when the browser offers one, otherwise it downloads.
+
+An export holds the notes and the date. It does not hold the board link, people's names or who wrote what.
 
 ## Configuration
 

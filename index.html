@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sailboat retrospective</title>
-<meta name="claude:search" content="A 3D sailboat retrospective board for agile teams. Pick the wind, sun, anchor, rocks or island in an animated sea scene, then add, edit or delete notes for that part of the retro. Other people on the board appear live: each pointer has a small sailor hanging from it with that person's name. A cinematic dawn seascape with a sailboat at anchor, an underwater view and a chart-paper notes panel. Also called a sailboat retro or speedboat retrospective.">
+<meta name="claude:search" content="A 3D sailboat retrospective board for agile teams. Pick the wind, sun, anchor, rocks or island in an animated sea scene, then add, edit or delete notes for that part of the retro. Other people on the board appear live: each pointer has a small sailor hanging from it with that person's name. Export the board as a PDF report, a Markdown file or plain text. A cinematic dawn seascape with a sailboat at anchor, an underwater view and a chart-paper notes panel. Also called a sailboat retro or speedboat retrospective.">
 <meta name="description" content="A 3D sailboat retrospective board. Pick the wind, sun, anchor, rocks or island, add notes, and see your team's pointers live.">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="same-origin">
@@ -41,6 +41,9 @@ button,textarea{font:inherit;color:inherit}
   <symbol id="i-island" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19.5c2.6-2.9 5.6-4.3 9-4.3s6.4 1.4 9 4.3"/><path d="M12.2 15.2c.4-3.1-.1-5.9-1.5-8.4"/><path d="M10.7 6.8c-1.9-1.6-4.1-1.5-5.6 0M10.7 6.8c.1-2.2 1.6-3.7 3.7-3.8M10.7 6.8c2.1-.9 4.3-.3 5.6 1.5M10.7 6.8c-1.7.7-2.7 2.2-2.8 4.2"/></g></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></g></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.2 13.8a4.4 4.4 0 0 0 6.2 0l3-3a4.4 4.4 0 0 0-6.2-6.2l-1.3 1.3"/><path d="M13.8 10.2a4.4 4.4 0 0 0-6.2 0l-3 3a4.4 4.4 0 0 0 6.2 6.2l1.3-1.3"/></g></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.5M7.5 10L12 14.5 16.5 10"/><path d="M5 16.5v1.3a1.7 1.7 0 0 0 1.7 1.7h10.6a1.7 1.7 0 0 0 1.7-1.7v-1.3"/></g></symbol>
+  <symbol id="i-page" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4.5M8.8 12.5h6.4M8.8 16h6.4"/></g></symbol>
+  <symbol id="i-md" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4.5L8 19.5M16 4.5l-1.5 15M4.8 9.5h15M4.2 14.5h15"/></g></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.7a2.2 2.2 0 0 0-2.2-2.2H6.7a2.2 2.2 0 0 0-2.2 2.2v6.6a2.2 2.2 0 0 0 2.2 2.2h1.8"/></g></symbol>
 </svg>
 
@@ -125,6 +128,17 @@ body.flat .crew{display:none}
 .pop li{display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere}
 .pop li i{flex:none;width:9px;height:9px;border-radius:50%}
 .pop li.none{color:var(--ink-2)}
+.pop .ex-list{gap:2px;margin:2px -8px 0;padding:0;border:0}
+.pop .ex-list li{display:block}
+.ex-list button{display:grid;grid-template-columns:22px 1fr;column-gap:12px;align-items:center;width:100%;min-height:54px;padding:8px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ex-list button:hover{background:var(--paper-2)}
+.ex-list button[aria-busy="true"]{opacity:.55;cursor:progress}
+.ex-list svg{grid-row:1 / span 2;width:21px;height:21px;color:var(--magenta)}
+.ex-list .t{font-weight:600;font-size:15px;line-height:1.25}
+.ex-list .d{grid-column:2;font-size:13px;line-height:1.3;color:var(--ink-2)}
+#ex-nofile,#ex-status:empty{display:none}
+body.no-files .ex-list .file{display:none}
+body.no-files #ex-nofile{display:block}
 .pop .text{margin:12px 0 0;padding:0;border:0;background:none;color:var(--magenta);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 body.focus:not(.sheet) .pop{right:calc(var(--panel-w) + 16px)}
 .bar :focus-visible{outline-color:var(--foam)}
@@ -138,7 +152,7 @@ body.focus:not(.sheet) .bar{right:var(--panel-w)}
   </div>
   <button class="ghost me" id="me" type="button" hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="me-pop"><i class="dot"></i><span class="lbl" id="me-name">You</span><span class="more" id="me-more"></span></button>
   <button class="ghost" id="copy-link" type="button" hidden aria-label="Copy the link to this board"><svg aria-hidden="true"><use href="#i-link"/></svg><span class="lbl" id="link-lbl">Copy link</span></button>
-  <button class="ghost" id="copy" type="button" aria-label="Copy all notes as text"><svg aria-hidden="true"><use href="#i-copy"/></svg><span class="lbl" id="copy-lbl">Copy notes</span></button>
+  <button class="ghost" id="export" type="button" aria-label="Export this retro" aria-haspopup="dialog" aria-expanded="false" aria-controls="ex-pop"><svg aria-hidden="true"><use href="#i-export"/></svg><span class="lbl">Export</span></button>
   <claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share>
 </header>
 
@@ -152,6 +166,17 @@ body.focus:not(.sheet) .bar{right:var(--panel-w)}
   <p class="hint">Others see it beside your pointer.</p>
   <ul id="me-list"></ul>
   <button class="text" id="new-board" type="button">Start a new board</button>
+</div>
+
+<div class="pop" id="ex-pop" hidden role="dialog" aria-labelledby="ex-title">
+  <h3 id="ex-title">Export this retro</h3>
+  <ul class="ex-list">
+    <li class="file"><button type="button" data-ex="pdf"><svg aria-hidden="true"><use href="#i-page"/></svg><span class="t">PDF report</span><span class="d">Designed pages with every note</span></button></li>
+    <li class="file"><button type="button" data-ex="md"><svg aria-hidden="true"><use href="#i-md"/></svg><span class="t">Markdown file</span><span class="d">For a wiki, GitHub or Notion</span></button></li>
+    <li><button type="button" data-ex="copy"><svg aria-hidden="true"><use href="#i-copy"/></svg><span class="t">Copy as text</span><span class="d">Paste into chat or email</span></button></li>
+  </ul>
+  <p class="hint" id="ex-nofile">Saving files isn’t available in this view.</p>
+  <p class="hint" id="ex-status" role="status"></p>
 </div>
 
 <!-- Section dock (whole-scene view) -->
@@ -400,16 +425,13 @@ function initMe() {
   keepMe();
   const chip = $('#me'), pop = $('#me-pop'), field = $('#me-input'), linkBtn = $('#copy-link'), linkLbl = $('#link-lbl');
   chip.hidden = false; linkBtn.hidden = false;
-  const show = open => { pop.hidden = !open; chip.setAttribute('aria-expanded', String(open)); if (open) { field.value = crew.me.name; field.focus(); field.select(); } };
-  chip.addEventListener('click', () => show(pop.hidden));
+  const show = wirePop(chip, pop, () => { field.value = crew.me.name; field.focus(); field.select(); }).show;
   $('#me-form').addEventListener('submit', e => {
     e.preventDefault();
     const name = cleanName(field.value);
     if (name) { crewLocal({ name }); keepMe(); }
     show(false); chip.focus();
   });
-  addEventListener('pointerdown', e => { if (!pop.hidden && !pop.contains(e.target) && !chip.contains(e.target)) show(false); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { e.stopPropagation(); show(false); chip.focus(); } }, true);
   $('#new-board').addEventListener('click', () => { location.assign(location.pathname + '?board=' + randomId(22)); });
   linkBtn.addEventListener('click', async () => {
     try {
@@ -615,6 +637,8 @@ async function connectClaude(c) {
   setStatus('loading');
   slowTimer = setTimeout(() => { if (baseStatus === 'loading') setStatus('slow'); }, 10000);
   crewClaude(c);
+  dlReady = Promise.resolve(c.use('downloads')).then(d => ((d && typeof d.save === 'function') ? d : null)).catch(() => null);
+  dlReady.then(d => { if (!d) document.body.classList.add('no-files'); });
   let db = null, col = null;
   try { db = await c.use('db'); } catch (e) { db = null; }
   if (!db) return goLocal();
@@ -796,7 +820,8 @@ function renderList() {
   for (const li of have.values()) li.remove();
   emptyEl.hidden = items.length > 0;
 }
-function renderAll() { renderCounts(); renderList(); }
+function renderAll() { renderCounts(); renderList(); if (exportUi) exportUi.stale(); }
+let exportUi = null;
 function syncComposer() {
   const len = input.value.length;
   addBtn.disabled = !input.value.trim();
@@ -845,7 +870,7 @@ function closeSection() {
 function summaryText() {
   const lines = ['Sailboat retrospective', ''];
   for (const s of SECTIONS) {
-    const items = [...state.notes.values()].filter(n => n.section === s.id).sort((a, b) => a.createdAt - b.createdAt);
+    const items = notesOf(s.id);
     lines.push(`${s.name}: ${s.q}`);
     if (items.length) for (const n of items) lines.push('- ' + n.text.replace(/\s*\n\s*/g, ' '));
     else lines.push('- (no notes)');
@@ -900,15 +925,7 @@ function bindUI() {
     else if (act === 'del-yes') removeNote(id);
   });
 
-  const copyBtn = $('#copy'), copyLbl = $('#copy-lbl'), modal = $('#copy-modal');
-  copyBtn.addEventListener('click', async () => {
-    const text = summaryText();
-    try {
-      await navigator.clipboard.writeText(text);
-      copyLbl.textContent = 'Copied'; copyBtn.setAttribute('aria-label', 'Copied all notes');
-      setTimeout(() => { copyLbl.textContent = 'Copy notes'; copyBtn.setAttribute('aria-label', 'Copy all notes as text'); }, 2200);
-    } catch (e) { copyFallback('Copy the notes', 'This browser blocked the clipboard. Select the text and copy it.', text, copyBtn); }
-  });
+  const copyBtn = $('#export'), modal = $('#copy-modal');
   $('#cm-close').addEventListener('click', () => { modal.hidden = true; (copyReturn || copyBtn).focus(); });
   modal.addEventListener('click', e => { if (e.target === modal) modal.hidden = true; });
 
@@ -928,6 +945,19 @@ function bindUI() {
     else if (!name && state.active) closeSection();
   });
 }
+const pops = [];
+function wirePop(btn, pop, onOpen) {
+  const me = { btn, pop, show(open) {
+    if (open) for (const p of pops) if (p !== me && !p.pop.hidden) p.show(false);
+    pop.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+    if (open && onOpen) onOpen();
+  } };
+  pops.push(me);
+  btn.addEventListener('click', () => me.show(pop.hidden));
+  return me;
+}
+addEventListener('pointerdown', e => { for (const p of pops) if (!p.pop.hidden && !p.pop.contains(e.target) && !p.btn.contains(e.target)) p.show(false); });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; for (const p of pops) if (!p.pop.hidden) { e.stopPropagation(); p.show(false); p.btn.focus(); } }, true);
 let copyReturn = null;
 function copyFallback(title, hint, text, from) {
   copyReturn = from || null;
@@ -2306,10 +2336,9 @@ void main(){
 
   /* ───────── loop ───────── */
   let raf = 0, last = 0, acc = 0, frames = 0, warm = 0;
-  function step(dt) {
-    T += dt * (reduceMotion ? 0.3 : 1);
-    SH.uTime.value = T; lensU.uTime.value = reduceMotion ? 0 : T;
-    updateLayout(dt); updateCamera(dt);
+  /* Draw one frame of the scene for the current camera and layout. */
+  function drawFrame(dt) {
+    updateCamera(dt);
     const depth = camera.position.y - waveH(camera.position.x, camera.position.z, T);
     SH.uUnder.value = depth < 0 ? 1 : 0;
     lensU.uUnderAmt.value = depth < 0 ? 1 : 0;
@@ -2317,8 +2346,33 @@ void main(){
     lensU.uDark.value = Math.max(0, lensU.uDark.value - dt / 1.1);
     lensU.uRegion.value.set(view.effW / 2 * dpr, (view.H - view.effH / 2) * dpr, view.effW / 2 * dpr, view.effH / 2 * dpr);
     under.visible = camera.position.y < 4;
-    updateWorld(dt); updatePins(); updateCrew(dt);
+    updateWorld(dt);
     renderer.render(scene, camera);
+  }
+  function step(dt) {
+    T += dt * (reduceMotion ? 0.3 : 1);
+    SH.uTime.value = T; lensU.uTime.value = reduceMotion ? 0 : T;
+    updateLayout(dt); drawFrame(dt); updatePins(); updateCrew(dt);
+  }
+  /* A still of the whole scene at any size, for the export. The scene is drawn once from the overview at that size,
+     handed to `use` while the picture is still in the canvas, and then the live view is put back, all before the browser paints. */
+  function hero(pxW, pxH, use) {
+    const k = { W: view.W, H: view.H, offX: view.offX, offY: view.offY, effW: view.effW, effH: view.effH, dpr, dark: lensU.uDark.value,
+      id: cam.id, from: cam.from, p: cam.p, yaw: cam.yaw, pitch: cam.pitch, zoom: cam.zoom, intro: cam.intro, px: cam.par.x, py: cam.par.y, pose: cam.pose };
+    try {
+      dpr = 1; view.W = pxW; view.H = pxH; view.offX = 0; view.offY = 0; view.effW = pxW; view.effH = pxH;
+      renderer.setPixelRatio(1); renderer.setSize(pxW, pxH, false); HALF.value = pxH / 2;
+      cam.id = 'overview'; cam.from = null; cam.p = 1; cam.yaw = 0; cam.pitch = 0; cam.zoom = 1; cam.intro = 1; cam.par.x = 0; cam.par.y = 0;
+      lensU.uDark.value = 0;
+      drawFrame(0);
+      use(renderer.domElement);
+    } finally {
+      dpr = k.dpr; view.W = k.W; view.H = k.H; view.offX = k.offX; view.offY = k.offY; view.effW = k.effW; view.effH = k.effH;
+      cam.id = k.id; cam.from = k.from; cam.p = k.p; cam.yaw = k.yaw; cam.pitch = k.pitch; cam.zoom = k.zoom; cam.intro = k.intro; cam.par.x = k.px; cam.par.y = k.py; cam.pose = k.pose;
+      lensU.uDark.value = k.dark;
+      renderer.setPixelRatio(dpr); renderer.setSize(view.W, view.H, false); HALF.value = view.H * dpr / 2;
+      step(0);
+    }
   }
   function frame(now) {
     raf = requestAnimationFrame(frame);
@@ -2339,7 +2393,7 @@ void main(){
   step(0); start();
 
   const api = {
-    go, pulse(id) { if (id in pulses) pulses[id] = 1; },
+    go, hero, pulse(id) { if (id in pulses) pulses[id] = 1; },
     still(t, settle) { if (t != null) T = t; resize(); if (settle) { cam.p = 1; cam.intro = 1; updateLayout(0, true); for (const id in energy) energy[id] = cam.id === id ? 0.55 : 0; } step(0); if (settle) step(0); },
     info: () => ({ id: cam.id, p: cam.p, pos: camera.position.toArray(), fov: camera.fov, dpr, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }),
   };
@@ -2348,11 +2402,347 @@ void main(){
 }
 
 /* ───────────────────────── boot ───────────────────────── */
+/* ───────────────────────── export ─────────────────────────
+   Three ways out of the board: a PDF report drawn in the page's own style, a Markdown file, and plain text on the clipboard.
+   The PDF is made here in the browser. Each page is drawn on a canvas, so any script or emoji in a note looks right, and stored
+   as a picture; the same text is laid over it invisibly so it can still be selected, searched and read aloud. */
+const EX = { job: null, sig: null, timer: 0 };
+let dlReady = Promise.resolve(null);                 /* Claude's own way to save a file, when this view has one */
+const notesOf = id => [...state.notes.values()].filter(n => n.section === id).sort((a, b) => a.createdAt - b.createdAt);
+const notesSig = () => [...state.notes.values()].map(n => n.id + '\u0001' + n.section + '\u0001' + n.text).sort().join('\u0002');
+const longDate = d => { try { return d.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) { return d.toDateString(); } };
+const pad2 = n => String(n).padStart(2, '0');
+const fileBase = d => `sailboat-retro-${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+
+function markdownText(d) {
+  /* Notes are plain text: keep Markdown from reading them as formatting, and keep links working. */
+  const esc = t => t.split(/(https?:\/\/[^\s<>]*[^\s<>.,;:!?'")\]}])/).map((part, i) => (i % 2 ? `<${part}>` : part.replace(/([\\`*_\[\]<>|#~&])/g, '\\$1'))).join('').replace(/^(\d+)([.)])/, '$1\\$2').replace(/^([-+])(\s)/, '\\$1$2');
+  const out = ['# Sailboat retrospective', '', longDate(d), ''];
+  for (const s of SECTIONS) {
+    const items = notesOf(s.id);
+    out.push(`## ${s.name}: ${s.q}`, '');
+    if (!items.length) out.push('_No notes._');
+    for (const n of items) out.push('- ' + n.text.trim().split(/\s*\n\s*/).map(esc).join('  \n  '));
+    out.push('');
+  }
+  return out.join('\n').replace(/\n+$/, '') + '\n';
+}
+
+/* Widths of Helvetica's printable ASCII, in thousandths of the type size: used only to stretch the invisible text over the drawn line. */
+const HELV = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015,
+  667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333,
+  556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584];
+const CP1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E,
+  0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F };
+/* Assemble a PDF. Each page is one or more pictures placed on it, with that page's text laid over them invisibly in the standard Helvetica. */
+function pdfFile(pages, info) {
+  const bytes = s => { const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 255; return a; };
+  const parts = [], at = []; let pos = 0, next = 4;
+  const put = d => { const b = typeof d === 'string' ? bytes(d) : d; parts.push(b); pos += b.length; };
+  const obj = (n, dict, stream) => { at[n] = pos; put(`${n} 0 obj\n${dict}\n`); if (stream) { put('stream\n'); put(stream); put('\nendstream\n'); } put('endobj\n'); };
+  const num = v => String(Math.round(v * 100) / 100);
+  const hex16 = s => { let h = 'FEFF'; for (let i = 0; i < s.length; i++) h += s.charCodeAt(i).toString(16).toUpperCase().padStart(4, '0'); return `<${h}>`; };
+  const overlay = p => {
+    let c = p.images.map((im, i) => `q ${num(im.w)} 0 0 ${num(im.h)} ${num(im.x)} ${num(im.y)} cm /Im${i} Do Q\n`).join('') + 'BT\n3 Tr\n';
+    for (const t of p.text) {
+      let str = '', wide = 0;
+      for (const ch of t.s) {
+        const u = ch.codePointAt(0), b = (u >= 0x20 && u <= 0x7E) || (u >= 0xA0 && u <= 0xFF) ? u : (CP1252[u] || 0);
+        if (!b) continue;
+        wide += b <= 0x7E ? HELV[b - 32] : 556;
+        str += (b === 0x28 || b === 0x29 || b === 0x5C ? '\\' : '') + String.fromCharCode(b);
+      }
+      if (!str.trim() || !wide) continue;
+      const tz = Math.min(400, Math.max(25, 100 * t.w / (wide / 1000 * t.size)));
+      c += `/F1 ${num(t.size)} Tf ${num(tz)} Tz 1 0 0 1 ${num(t.x)} ${num(p.h - t.y)} Tm (${str}) Tj\n`;
+    }
+    return bytes(c + 'ET');
+  };
+  for (const p of pages) { p.n = next++; p.body = next++; for (const im of p.images) im.n = next++; }
+  put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1, `<< /Type /Catalog /Pages 2 0 R /Lang (${info.lang}) /ViewerPreferences << /DisplayDocTitle true >> >>`);
+  obj(2, `<< /Type /Pages /Kids [${pages.map(p => `${p.n} 0 R`).join(' ')}] /Count ${pages.length} >>`);
+  obj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  for (const p of pages) {
+    const body = overlay(p);
+    obj(p.n, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${num(p.w)} ${num(p.h)}] /Resources << /XObject << ${p.images.map((im, i) => `/Im${i} ${im.n} 0 R`).join(' ')} >> /Font << /F1 3 0 R >> >> /Contents ${p.body} 0 R >>`);
+    obj(p.body, `<< /Length ${body.length} >>`, body);
+    for (const im of p.images) obj(im.n, `<< /Type /XObject /Subtype /Image /Width ${im.iw} /Height ${im.ih} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /${im.filter} /Length ${im.data.length} >>`, im.data);
+  }
+  const d = info.date, stamp = `${d.getUTCFullYear()}${pad2(d.getUTCMonth() + 1)}${pad2(d.getUTCDate())}${pad2(d.getUTCHours())}${pad2(d.getUTCMinutes())}${pad2(d.getUTCSeconds())}Z`;
+  obj(next, `<< /Title ${hex16(info.title)} /Creator (Sailboat retrospective) /Producer (Sailboat retrospective) /CreationDate (D:${stamp}) >>`);
+  const xref = pos;
+  put(`xref\n0 ${next + 1}\n0000000000 65535 f \n` + at.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join(''));
+  put(`trailer\n<< /Size ${next + 1} /Root 1 0 R /Info ${next} 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+
+/* Lay the board out as a report and draw it page by page. Sizes are in points; the canvas is drawn at S pixels a point. */
+async function buildPdf(d) {
+  const lang = navigator.language || 'en-US';
+  const letter = /-(US|CA|MX|PR|PH|CO|CL|VE)\b/i.test(lang) || /^en$/i.test(lang);
+  const PW = letter ? 612 : 595.28, PH = letter ? 792 : 841.89, MX = 54, MT = 48, GUT = 22, CW = PW - MX * 2, FLOOR = PH - 62, LH = 15.5, HERO = 184, HEAD = 52;
+  const S = matchMedia('(pointer: coarse)').matches ? 2.5 : 3;
+  const SERIF = 'Spectral, Georgia, "Times New Roman", serif', SANS = '"Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif';
+  const F = { title: `italic 300 30px ${SERIF}`, head: `italic 300 21px ${SERIF}`, q: `600 10.5px ${SANS}`, body: `400 10.5px ${SANS}`, meta: `400 9px ${SANS}`, date: `400 10px ${SANS}`,
+    label: `600 9.5px ${SANS}`, num: `400 19px ${SERIF}`, none: `italic 400 11px ${SERIF}`, foot: `italic 400 9.5px ${SERIF}` };
+  const INK = '#11272F', INK2 = '#4A616A', RULE = '#D5DBDA', ACC = '#A3287A';
+  if (document.fonts && document.fonts.load) await Promise.race([Promise.all(Object.values(F).map(f => document.fonts.load(f).catch(() => null))), new Promise(r => setTimeout(r, 2500))]);
+  const cv = document.createElement('canvas'), banner = document.createElement('canvas');
+  cv.width = Math.round(PW * S); cv.height = Math.round(PH * S);
+  banner.width = Math.round(CW * S); banner.height = Math.round(HERO * S);
+  const pageG = cv.getContext('2d', { willReadFrequently: true }), bannerG = banner.getContext('2d');
+  if (!pageG || !bannerG) throw new Error('This browser cannot draw the report.');
+  let g = pageG;                                       /* whichever canvas is being drawn on; both use page coordinates */
+  const jpeg = (c, q) => new Promise((done, fail) => c.toBlob(b => (b ? b.arrayBuffer().then(a => done(new Uint8Array(a)), fail) : fail(new Error('The picture could not be encoded.'))), 'image/jpeg', q));
+  /* The page itself is stored without loss so type stays sharp; where the browser cannot compress, it falls back to a JPEG. */
+  const picture = async () => {
+    if (typeof CompressionStream === 'function') {
+      try {
+        const px = pageG.getImageData(0, 0, cv.width, cv.height).data, rgb = new Uint8Array(cv.width * cv.height * 3);
+        for (let i = 0, j = 0; i < px.length; i += 4) { rgb[j++] = px[i]; rgb[j++] = px[i + 1]; rgb[j++] = px[i + 2]; }
+        const packed = new Uint8Array(await new Response(new Blob([rgb]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+        return { filter: 'FlateDecode', data: packed };
+      } catch (e) { /* fall through */ }
+    }
+    return { filter: 'DCTDecode', data: await jpeg(cv, 0.93) };
+  };
+
+  /* break text into lines that fit, keeping the writer's own line breaks and splitting any word too long for a line */
+  const wrap = (font, str, width) => {
+    g.font = font;
+    const fits = t => g.measureText(t).width <= width, out = [];
+    for (const para of String(str).split(/\r?\n/)) {
+      let line = '';
+      for (const tok of para.split(/(\s+)/)) {
+        if (!tok) continue;
+        if (/^\s+$/.test(tok)) { if (line) line += ' '; continue; }
+        if (fits(line + tok)) { line += tok; continue; }
+        if (line.trim()) out.push(line.trimEnd());
+        line = '';
+        let piece = '';
+        for (const ch of Array.from(tok)) { if (piece && !fits(piece + ch)) { out.push(piece); piece = ch; } else piece += ch; }
+        line = piece;
+      }
+      out.push(line.trimEnd());
+    }
+    while (out.length > 1 && !out[out.length - 1]) out.pop();
+    return out;
+  };
+
+  /* plan: what goes where, before anything is drawn, so every page can say "of N".
+     One column if the board fits a page that way; else two columns if that keeps it to one page; else one column over as many pages as it takes. */
+  const counts = {};
+  let total = 0;
+  for (const s of SECTIONS) { counts[s.id] = notesOf(s.id).length; total += counts[s.id]; }
+  const parts = width => SECTIONS.map(s => ({ s, n: counts[s.id], blocks: notesOf(s.id).map(n => wrap(F.body, n.text.trim(), width - GUT)) }));
+  const lead = (items, y) => { items.push({ kind: 'hero', y }, { kind: 'glance', y: y + HERO + 16 }); return y + HERO + 16 + 42 + 20; };
+  const flow = secs => {
+    const out = [[]];
+    let y = lead(out[0], MT);
+    const place = (it, h) => { it.y = y; it.x = MX; it.w = CW; out[out.length - 1].push(it); y += h; };
+    const turn = () => { out.push([]); y = MT + 4; };
+    for (const sec of secs) {
+      if (y + HEAD + Math.min(sec.blocks.length ? sec.blocks[0].length : 1, 3) * LH > FLOOR) turn();
+      place({ kind: 'head', s: sec.s, n: sec.n }, HEAD);
+      if (!sec.blocks.length) place({ kind: 'none' }, LH + 2.5);
+      for (const lines of sec.blocks) {
+        let rest = lines, first = true;
+        for (;;) {
+          const room = Math.floor((FLOOR - y) / LH);
+          if (rest.length <= room) { place({ kind: 'note', lines: rest, dot: first }, rest.length * LH + 6.5); break; }
+          if (rest.length <= 4 || room < 2) { turn(); continue; }                   /* short notes stay whole; never leave one line behind */
+          const take = Math.min(room, rest.length - 2);
+          place({ kind: 'note', lines: rest.slice(0, take), dot: first }, take * LH);
+          rest = rest.slice(take); first = false; turn();
+        }
+      }
+      y += 12;
+    }
+    return out;
+  };
+  const COLW = (CW - 28) / 2;
+  const columns = secs => {
+    const tall = sec => HEAD + (sec.blocks.length ? sec.blocks.reduce((a, l) => a + l.length * LH + 6.5, 0) : LH + 2.5);
+    const span = list => list.reduce((a, sec) => a + tall(sec), 0) + 12 * Math.max(0, list.length - 1);
+    let cut = 1, least = Infinity;
+    for (let k = 1; k < secs.length; k++) { const m = Math.max(span(secs.slice(0, k)), span(secs.slice(k))); if (m < least) { least = m; cut = k; } }
+    const items = [], top = lead(items, MT);
+    if (top + least > FLOOR) return null;
+    [secs.slice(0, cut), secs.slice(cut)].forEach((col, c) => {
+      const x = MX + c * (COLW + 28); let y = top;
+      const place = (it, h) => { it.y = y; it.x = x; it.w = COLW; items.push(it); y += h; };
+      for (const sec of col) {
+        place({ kind: 'head', s: sec.s, n: sec.n }, HEAD);
+        if (!sec.blocks.length) place({ kind: 'none' }, LH + 2.5);
+        for (const lines of sec.blocks) place({ kind: 'note', lines, dot: true }, lines.length * LH + 6.5);
+        y += 12;
+      }
+    });
+    return [items];
+  };
+  let plan = flow(parts(CW));
+  if (plan.length > 1) plan = columns(parts(COLW)) || plan;
+
+  let page = null;
+  const text = (font, color, str, x, by, right) => {
+    if (!str) return;
+    g.font = font; g.fillStyle = color; g.textBaseline = 'alphabetic';
+    const w = g.measureText(str).width, x0 = right ? x - w : x;
+    g.fillText(str, x0, by);
+    page.text.push({ x: x0, y: by, w, size: parseFloat(/([\d.]+)px/.exec(font)[1]), s: str });
+  };
+  const rule = (x, y0, w, h) => { g.fillStyle = RULE; g.fillRect(x, y0, w, h); };
+  const icon = (id, x, y0, size) => {
+    const sym = document.getElementById('i-' + id);
+    if (!sym || typeof Path2D !== 'function') return;
+    g.save(); g.translate(x, y0); g.scale(size / 24, size / 24);
+    g.strokeStyle = ACC; g.lineWidth = 1.6; g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const e of sym.querySelectorAll('path,circle')) {
+      if (e.tagName.toLowerCase() === 'circle') { g.beginPath(); g.arc(+e.getAttribute('cx'), +e.getAttribute('cy'), +e.getAttribute('r'), 0, Math.PI * 2); g.stroke(); }
+      else g.stroke(new Path2D(e.getAttribute('d')));
+    }
+    g.restore();
+  };
+  const draw = {
+    hero(it) {
+      const x = MX, y0 = it.y, w = CW, h = HERO, r = 9;
+      g = bannerG;
+      g.setTransform(S, 0, 0, S, -x * S, -y0 * S);
+      g.fillStyle = '#FFFFFF'; g.fillRect(x, y0, w, h);
+      g.save();
+      g.beginPath(); g.moveTo(x + r, y0); g.arcTo(x + w, y0, x + w, y0 + h, r); g.arcTo(x + w, y0 + h, x, y0 + h, r); g.arcTo(x, y0 + h, x, y0, r); g.arcTo(x, y0, x + w, y0, r); g.closePath(); g.clip();
+      let seen = false;
+      if (stage3d && stage3d.hero) { try { stage3d.hero(Math.round(w * S), Math.round(h * S), pic => { g.drawImage(pic, 0, 0, pic.width, pic.height, x, y0, w, h); seen = true; }); } catch (e) { seen = false; } }
+      if (!seen) {                                                                  /* no 3D scene here: a plain dawn sea with a small boat */
+        const sky = g.createLinearGradient(0, y0, 0, y0 + h); sky.addColorStop(0, '#7C8FA6'); sky.addColorStop(0.52, '#F2A98A'); sky.addColorStop(0.53, '#2F8E97'); sky.addColorStop(1, '#0E3A47');
+        g.fillStyle = sky; g.fillRect(x, y0, w, h);
+        const bx = x + w * 0.3, by = y0 + h * 0.6;
+        g.fillStyle = '#F6FAF6'; g.beginPath(); g.moveTo(bx, by - 64); g.lineTo(bx, by - 6); g.lineTo(bx - 30, by - 6); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(bx + 5, by - 50); g.lineTo(bx + 5, by - 6); g.lineTo(bx + 28, by - 6); g.closePath(); g.fill();
+        g.fillStyle = '#11272F'; g.beginPath(); g.moveTo(bx - 38, by - 2); g.lineTo(bx + 36, by - 2); g.lineTo(bx + 26, by + 9); g.lineTo(bx - 30, by + 9); g.closePath(); g.fill();
+      }
+      const shade = g.createLinearGradient(0, y0 + h * 0.3, 0, y0 + h); shade.addColorStop(0, 'rgba(8,32,42,0)'); shade.addColorStop(1, 'rgba(8,32,42,.7)');
+      g.fillStyle = shade; g.fillRect(x, y0, w, h);
+      g.restore();
+      text(F.title, '#FFFFFF', 'Sailboat retrospective', x + 20, y0 + h - 37);
+      text(F.date, 'rgba(255,255,255,.94)', longDate(d), x + 21, y0 + h - 17);
+      text(F.date, 'rgba(255,255,255,.94)', `${total} ${total === 1 ? 'note' : 'notes'}`, x + w - 20, y0 + h - 17, true);
+      g = pageG;
+      page.banner = { x, y: PH - y0 - h, w, h };
+    },
+    glance(it) {
+      const cw = CW / SECTIONS.length;
+      rule(MX, it.y, CW, 0.6); rule(MX, it.y + 42, CW, 0.6);
+      SECTIONS.forEach((s, i) => {
+        const x = MX + cw * i + (i ? 12 : 0);
+        if (i) rule(MX + cw * i, it.y + 9, 0.6, 24);
+        icon(s.id, x, it.y + 13.5, 15);
+        text(F.label, INK, s.name, x + 20, it.y + 24.5);
+        text(F.num, INK, String(counts[s.id]), MX + cw * (i + 1) - 12, it.y + 27.5, true);
+      });
+    },
+    head(it) {
+      icon(it.s.id, it.x - 1, it.y + 3, 17);
+      text(F.head, INK, it.s.name, it.x + GUT, it.y + 18);
+      text(F.meta, INK2, `${it.n} ${it.n === 1 ? 'note' : 'notes'}`, it.x + it.w, it.y + 18, true);
+      text(F.q, INK, it.s.q, it.x + GUT, it.y + 33.5);
+      rule(it.x + GUT, it.y + 42.5, it.w - GUT, 0.6);
+    },
+    note(it) {
+      it.lines.forEach((ln, i) => {
+        const by = it.y + 11 + i * LH;
+        if (!i && it.dot) { g.fillStyle = ACC; g.beginPath(); g.arc(it.x + 10.5, by - 3.6, 1.7, 0, Math.PI * 2); g.fill(); }
+        text(F.body, INK, ln, it.x + GUT, by);
+      });
+    },
+    none(it) { text(F.none, INK2, 'No notes.', it.x + GUT, it.y + 11); },
+  };
+  const pages = [];
+  for (let i = 0; i < plan.length; i++) {
+    page = { w: PW, h: PH, text: [], images: [], banner: null };
+    g = pageG;
+    g.setTransform(S, 0, 0, S, 0, 0);
+    g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, PW, PH);
+    for (const it of plan[i]) draw[it.kind](it);
+    rule(MX, PH - 44, CW, 0.6);
+    text(F.foot, INK2, 'Sailboat retrospective', MX, PH - 29);
+    text(F.meta, INK2, `Page ${i + 1} of ${plan.length}`, MX + CW, PH - 29, true);
+    page.images.push(Object.assign({ x: 0, y: 0, w: PW, h: PH, iw: cv.width, ih: cv.height }, await picture()));
+    if (page.banner) page.images.push(Object.assign(page.banner, { iw: banner.width, ih: banner.height, filter: 'DCTDecode', data: await jpeg(banner, 0.9) }));
+    pages.push(page);
+  }
+  return pdfFile(pages, { title: `Sailboat retrospective, ${longDate(d)}`, date: d, lang: /^[A-Za-z-]{2,12}$/.test(lang) ? lang : 'en' });
+}
+
+/* Build both files once for the notes as they are now; the menu asks for this as it opens so a file is ready by the time one is chosen. */
+function prepareExport() {
+  const sig = notesSig();
+  if (EX.job && EX.sig === sig) return EX.job;
+  const d = new Date(), files = { base: fileBase(d), md: new Blob([markdownText(d)], { type: 'text/markdown' }), pdf: null, pdfError: null };
+  EX.sig = sig;
+  const job = EX.job = buildPdf(d).then(blob => { files.pdf = blob; }, err => { files.pdfError = err || new Error('failed'); if (EX.job === job) EX.job = null; if (window.console) console.warn('PDF export failed:', err); }).then(() => { job.done = true; return files; });
+  return job;
+}
+/* Hand a file to the viewer: through Claude where the page runs inside it, else the phone's share sheet, else a download. */
+async function saveFile(name, blob) {
+  if (IN_CLAUDE) {
+    const api = await dlReady;
+    if (!api) { document.body.classList.add('no-files'); return ''; }
+    try { await api.save({ filename: name, data: blob }); return `Saved ${name}.`; }
+    catch (e) {
+      const code = e && e.code;
+      if (code === 'declined') return 'Not saved.';
+      if (code === 'rate_limited') return 'A save is already waiting. Try again in a moment.';
+      if (code === 'host_unavailable') return 'This app can’t save files. Open the page in a browser to save it.';
+      if (code === 'too_large') return 'That file is too large to save here.';
+      if (code === 'bad_request' || code === 'rejected_extension' || code === 'extension_not_enabled') return 'That format can’t be saved here.';
+      document.body.classList.add('no-files'); return '';
+    }
+  }
+  let file = null;
+  try { file = new File([blob], name, { type: blob.type }); } catch (e) { file = null; }
+  if (file && matchMedia('(pointer: coarse)').matches && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Sailboat retrospective' }); return ''; }
+    catch (e) { if (e && e.name === 'AbortError') return ''; /* otherwise fall through to a download */ }
+  }
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener'; a.hidden = true;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return `Sent ${name} to your downloads.`;
+}
+function initExport() {
+  const btn = $('#export'), pop = $('#ex-pop'), status = $('#ex-status');
+  const say = t => { status.textContent = t || ''; };
+  const menu = wirePop(btn, pop, () => { say(''); prepareExport(); const first = $$('.ex-list button', pop).find(b => b.offsetParent !== null); if (first) first.focus(); });
+  pop.addEventListener('click', async e => {
+    const b = e.target.closest('[data-ex]'); if (!b || b.getAttribute('aria-busy') === 'true') return;
+    const kind = b.dataset.ex;
+    if (kind === 'copy') {
+      const textOut = summaryText();
+      try { await navigator.clipboard.writeText(textOut); say('Copied the notes as text.'); }
+      catch (err) { menu.show(false); copyFallback('Copy the notes', 'This browser blocked the clipboard. Select the text and copy it.', textOut, btn); }
+      return;
+    }
+    b.setAttribute('aria-busy', 'true');                 /* not disabled: that would drop keyboard focus */
+    try {
+      const job = prepareExport();
+      if (!job.done) say(kind === 'pdf' ? 'Preparing the report…' : 'Preparing the file…');
+      const files = await job;
+      if (kind === 'pdf' && !files.pdf) { say('The PDF couldn’t be made in this browser. Markdown and copy still work.'); return; }
+      say(await saveFile(`${files.base}.${kind}`, kind === 'pdf' ? files.pdf : files.md));
+    } catch (err) { say('That export didn’t work. Try again.'); if (window.console) console.warn('Export failed:', err); }
+    finally { b.removeAttribute('aria-busy'); }
+  });
+  return { stale() { if (pop.hidden) return; clearTimeout(EX.timer); EX.timer = setTimeout(() => { if (!pop.hidden) prepareExport(); }, 500); } };
+}
+
 function boot(hot) {
   hot = hot || {};
   if (hot.drafts && typeof hot.drafts === 'object') state.drafts = Object.assign({}, hot.drafts);
   document.body.classList.add(IN_CLAUDE ? 'in-claude' : 'standalone');
-  buildPins(); bindUI(); initMe(); renderCounts();
+  buildPins(); bindUI(); initMe(); exportUi = initExport(); renderCounts();
   const wanted = (location.hash || '').slice(1) || hot.active;
   if (BY_ID[wanted]) openSection(wanted, { quiet: true, instant: true });
   try { stage3d = initScene(); }
