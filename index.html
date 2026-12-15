@@ -137,6 +137,17 @@ body.flat .crew{display:none}
 .ex-list .t{font-weight:600;font-size:15px;line-height:1.25}
 .ex-list .d{grid-column:2;font-size:13px;line-height:1.3;color:var(--ink-2)}
 #ex-nofile,#ex-status:empty{display:none}
+.ex-after{margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--rule);font-size:14px;line-height:1.45}
+.ex-after[hidden],.ex-after [hidden]{display:none}
+.ex-after p{margin:0}
+.ex-after:focus{outline:none}
+.ex-acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.ex-acts:empty{display:none}
+.ex-acts button{min-height:40px;padding:0 14px;border:1px solid var(--rule);border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.ex-acts button:hover{background:var(--paper-2)}
+.ex-acts button.danger{border-color:#8F2A1C;background:#8F2A1C;color:#fff}
+.ex-acts button.danger:hover{background:#7A2217}
+@media (pointer:coarse){.ex-acts button{min-height:44px}}
 body.no-files .ex-list .file{display:none}
 body.no-files #ex-nofile{display:block}
 .pop .text{margin:12px 0 0;padding:0;border:0;background:none;color:var(--magenta);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
@@ -177,6 +188,10 @@ body.focus:not(.sheet) .bar{right:var(--panel-w)}
   </ul>
   <p class="hint" id="ex-nofile">Saving files isn’t available in this view.</p>
   <p class="hint" id="ex-status" role="status"></p>
+  <div class="ex-after" id="ex-after" role="group" aria-labelledby="ex-after-text" tabindex="-1" hidden>
+    <p id="ex-after-text"></p>
+    <div class="ex-acts" id="ex-acts"><button type="button" id="ex-del"></button><button type="button" id="ex-keep" hidden>Keep</button></div>
+  </div>
 </div>
 
 <!-- Section dock (whole-scene view) -->
@@ -584,6 +599,58 @@ async function removeNote(id) {
   try { await chain(id, () => retry(() => backend.remove(id))); setTimeout(() => deleting.delete(id), 4000); }
   catch (e) { deleting.delete(id); state.notes.set(id, n); writeFailed(e); renderAll(); }
 }
+/* Delete many notes for everyone, a few at a time. A note leaves this page only once the store has confirmed it,
+   so anything that could not be deleted stays visible. `still(id)` is asked again just before each delete, so a note
+   that changed in the meantime is left alone. Resolves with how many went and how many did not. */
+const DELETE_WAIT = 15000;
+const within = (promise, ms) => new Promise((res, rej) => {
+  const t = setTimeout(() => rej(Object.assign(new Error('timed out'), { code: 'unavailable', timedOut: true })), ms);
+  promise.then(v => { clearTimeout(t); res(v); }, e => { clearTimeout(t); rej(e); });
+});
+async function removeNotes(ids, onProgress, still) {
+  const want = id => state.notes.has(id) && (!still || still(id));
+  const drop = id => { state.notes.delete(id); if (state.editing === id) state.editing = null; };
+  const todo = ids.filter(want);
+  let gone = 0, failed = 0, streak = 0, stop = false;
+  let lanes = (backend && backend.lanes) || 4, gap = 0, eased = 0;      /* how many at once, and the pause between them once the store asks for one */
+  if (state.mode === 'local') {
+    for (const id of todo) drop(id);
+    saveLocal(); renderAll();
+    return { gone: todo.length, failed: 0 };
+  }
+  const one = async id => {
+    if (!want(id)) return;                                            /* changed or removed by someone since: leave it */
+    const qi = queue.indexOf(id);
+    if (qi >= 0) { queue.splice(qi, 1); drop(id); gone++; return; }   /* never reached the store */
+    if (!backend) { failed++; return; }
+    deleting.add(id);
+    try {
+      await within(chain(id, () => retry(() => backend.remove(id))), DELETE_WAIT);
+      drop(id); setTimeout(() => deleting.delete(id), 4000); gone++; streak = 0;
+    } catch (e) {
+      deleting.delete(id);
+      const code = e && e.code;
+      if (code === 'resource_exhausted' && eased < 8) {               /* too fast for the store: one at a time from here, with a growing pause, and this note again later */
+        eased++; lanes = 1; gap = Math.min(4000, Math.max(500, gap * 2)); todo.push(id); return;
+      }
+      failed++; streak++;
+      if (code === 'invalid_argument') { stop = true; setReadOnly(); }
+      else if (streak >= 3 || (e && e.timedOut)) stop = true;         /* the store has stopped answering: don't grind through the rest */
+    }
+  };
+  const worker = async lane => {
+    while (todo.length && !stop && lane < lanes) {
+      await one(todo.shift());
+      if (onProgress) onProgress(gone, failed);
+      if ((gone + failed) % 8 === 0) renderAll();
+      if (gap && todo.length && !stop) await new Promise(r => setTimeout(r, gap * (0.75 + Math.random() * 0.5)));
+    }
+  };
+  do { await Promise.all(Array.from({ length: Math.min(lanes, todo.length) }, (_, lane) => worker(lane))); } while (todo.length && !stop);
+  failed += todo.length;
+  renderAll();
+  return { gone, failed };
+}
 /* The store's whole list arrived: make the page match it, keeping what this page has not finished saving.
    `asked` is when the list was requested, if it was fetched: a write of ours that finished after that is newer than the list. */
 function reconcile(rows, definitive, asked) {
@@ -654,6 +721,7 @@ async function connectClaude(c) {
     save: n => col.doc(n.id).set({ section: n.section, text: n.text, createdAt: n.createdAt }),
     edit: (n, text) => col.doc(n.id).update({ text, editedAt: Date.now() }),
     remove: id => col.doc(id).delete(),
+    lanes: 2,                                           /* this store budgets concurrent writes: a long delete goes two at a time */
   });
 }
 function loadScript(src) {
@@ -946,18 +1014,22 @@ function bindUI() {
   });
 }
 const pops = [];
-function wirePop(btn, pop, onOpen) {
-  const me = { btn, pop, show(open) {
+function wirePop(btn, pop, onOpen, onClose) {
+  const me = { btn, pop, hold: false, show(open) {
+    if (!open && me.hold) return;                                     /* busy with something that must report back: stay open */
+    if (open && pops.some(p => p !== me && p.hold)) return;
     if (open) for (const p of pops) if (p !== me && !p.pop.hidden) p.show(false);
+    const was = !pop.hidden;
     pop.hidden = !open; btn.setAttribute('aria-expanded', String(open));
     if (open && onOpen) onOpen();
+    if (!open && was && onClose) onClose();
   } };
   pops.push(me);
   btn.addEventListener('click', () => me.show(pop.hidden));
   return me;
 }
 addEventListener('pointerdown', e => { for (const p of pops) if (!p.pop.hidden && !p.pop.contains(e.target) && !p.btn.contains(e.target)) p.show(false); });
-addEventListener('keydown', e => { if (e.key !== 'Escape') return; for (const p of pops) if (!p.pop.hidden) { e.stopPropagation(); p.show(false); p.btn.focus(); } }, true);
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; for (const p of pops) if (!p.pop.hidden) { e.stopPropagation(); if (!p.hold) { p.show(false); p.btn.focus(); } } }, true);
 let copyReturn = null;
 function copyFallback(title, hint, text, from) {
   copyReturn = from || null;
@@ -2676,52 +2748,109 @@ async function buildPdf(d) {
 }
 
 /* Build both files once for the notes as they are now; the menu asks for this as it opens so a file is ready by the time one is chosen. */
+/* Each note as it stands now, to tell later whether it is still the note that was exported. */
+const noteMark = n => n.section + '\n' + n.text;
+const notesSnap = () => [...state.notes.values()].map(n => [n.id, noteMark(n)]);
 function prepareExport() {
   const sig = notesSig();
   if (EX.job && EX.sig === sig) return EX.job;
-  const d = new Date(), files = { base: fileBase(d), md: new Blob([markdownText(d)], { type: 'text/markdown' }), pdf: null, pdfError: null };
+  const d = new Date(), files = { base: fileBase(d), snap: notesSnap(), md: new Blob([markdownText(d)], { type: 'text/markdown' }), pdf: null, pdfError: null };
   EX.sig = sig;
   const job = EX.job = buildPdf(d).then(blob => { files.pdf = blob; }, err => { files.pdfError = err || new Error('failed'); if (EX.job === job) EX.job = null; if (window.console) console.warn('PDF export failed:', err); }).then(() => { job.done = true; return files; });
   return job;
 }
-/* Hand a file to the viewer: through Claude where the page runs inside it, else the phone's share sheet, else a download. */
+/* Hand a file to the viewer: through Claude where the page runs inside it, else the phone's share sheet, else a download.
+   Resolves { ok, msg }: ok means the file was handed over (a browser download cannot be watched any further than that). */
 async function saveFile(name, blob) {
   if (IN_CLAUDE) {
     const api = await dlReady;
-    if (!api) { document.body.classList.add('no-files'); return ''; }
-    try { await api.save({ filename: name, data: blob }); return `Saved ${name}.`; }
+    if (!api) { document.body.classList.add('no-files'); return { ok: false, msg: '' }; }
+    try { await api.save({ filename: name, data: blob }); return { ok: true, msg: `Saved ${name}.` }; }
     catch (e) {
       const code = e && e.code;
-      if (code === 'declined') return 'Not saved.';
-      if (code === 'rate_limited') return 'A save is already waiting. Try again in a moment.';
-      if (code === 'host_unavailable') return 'This app can’t save files. Open the page in a browser to save it.';
-      if (code === 'too_large') return 'That file is too large to save here.';
-      if (code === 'bad_request' || code === 'rejected_extension' || code === 'extension_not_enabled') return 'That format can’t be saved here.';
-      document.body.classList.add('no-files'); return '';
+      if (code === 'declined') return { ok: false, msg: 'Not saved.' };
+      if (code === 'rate_limited') return { ok: false, msg: 'A save is already waiting. Try again in a moment.' };
+      if (code === 'host_unavailable') return { ok: false, msg: 'This app can’t save files. Open the page in a browser to save it.' };
+      if (code === 'too_large') return { ok: false, msg: 'That file is too large to save here.' };
+      if (code === 'bad_request' || code === 'rejected_extension' || code === 'extension_not_enabled') return { ok: false, msg: 'That format can’t be saved here.' };
+      document.body.classList.add('no-files'); return { ok: false, msg: '' };
     }
   }
   let file = null;
   try { file = new File([blob], name, { type: blob.type }); } catch (e) { file = null; }
   if (file && matchMedia('(pointer: coarse)').matches && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: 'Sailboat retrospective' }); return ''; }
-    catch (e) { if (e && e.name === 'AbortError') return ''; /* otherwise fall through to a download */ }
+    try { await navigator.share({ files: [file], title: 'Sailboat retrospective' }); return { ok: true, msg: '' }; }
+    catch (e) { if (e && e.name === 'AbortError') return { ok: false, msg: '' }; /* otherwise fall through to a download */ }
   }
   const url = URL.createObjectURL(blob), a = document.createElement('a');
   a.href = url; a.download = name; a.rel = 'noopener'; a.hidden = true;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
-  return `Sent ${name} to your downloads.`;
+  return { ok: true, msg: `Sent ${name} to your downloads.` };
 }
 function initExport() {
   const btn = $('#export'), pop = $('#ex-pop'), status = $('#ex-status');
+  const after = $('#ex-after'), afterText = $('#ex-after-text'), acts = $('#ex-acts'), delBtn = $('#ex-del'), keepBtn = $('#ex-keep');
   const say = t => { status.textContent = t || ''; };
-  const menu = wirePop(btn, pop, () => { say(''); prepareExport(); const first = $$('.ex-list button', pop).find(b => b.offsetParent !== null); if (first) first.focus(); });
+  const count = n => `${n} ${n === 1 ? 'note' : 'notes'}`;
+  const firstRow = () => $$('.ex-list button', pop).find(b => b.offsetParent !== null);
+  /* After an export, the notes that were in it can be deleted from the board. Nothing is deleted without a second, explicit press:
+     it takes the notes away from everyone, it cannot be undone, and the page cannot see whether a downloaded file really arrived.
+     Only notes that still read as they did in the export are deleted, so one added or edited since then stays. */
+  let done = null, busy = false;                      /* done: { marks, kind, step, at } for the export just made from this menu */
+  const same = id => { const n = state.notes.get(id); return !!n && !!done && done.marks.get(id) === noteMark(n); };
+  const left = () => (done ? [...done.marks.keys()].filter(same) : []);
+  const forget = () => { done = null; after.hidden = true; };
+  const offer = step => {
+    if (busy) return;
+    const n = left().length;
+    if (!done || !n || state.readOnly) return forget();               /* nothing of that export is left to delete, or this viewer may not */
+    if (done.step !== step) { done.step = step; done.at = performance.now(); }
+    after.hidden = false; acts.hidden = false; delBtn.hidden = false; keepBtn.hidden = step !== 'ask';
+    delBtn.classList.toggle('danger', step === 'ask');
+    if (step === 'ask') {
+      const others = crew.peers.size;
+      afterText.textContent = `Delete ${count(n)} for everyone on this board? This can’t be undone, so ${done.kind === 'copy' ? 'paste the text somewhere first' : 'check that the file opened first'}.`
+        + (others ? ` ${others} other ${others === 1 ? 'person is' : 'people are'} here now.` : '');
+      delBtn.textContent = `Delete ${count(n)}`;
+    } else {
+      afterText.textContent = 'Finished with this retro?';
+      delBtn.textContent = n === 1 ? 'Delete the exported note…' : `Delete the ${n} exported notes…`;
+    }
+  };
+  const exported = (snap, kind) => { done = { marks: new Map(snap), kind, step: '', at: 0 }; offer('offer'); };
+  const menu = wirePop(btn, pop, () => { say(''); forget(); prepareExport(); const first = firstRow(); if (first) first.focus(); }, forget);
+  keepBtn.addEventListener('click', () => { forget(); say('Kept the notes.'); const first = firstRow(); if (first) first.focus(); });
+  delBtn.addEventListener('click', async () => {
+    if (!done || busy || $$('[aria-busy="true"]', pop).length) return;   /* not while another export is still being saved */
+    if (done.step === 'offer') { offer('ask'); keepBtn.focus(); return; }
+    if (performance.now() - done.at < 600) return;                    /* a double press on the first button must not also confirm */
+    const ids = left(), total = ids.length;
+    if (!total) return forget();
+    busy = menu.hold = true; acts.hidden = true; say('');
+    afterText.textContent = `Deleting ${count(total)}…`; after.focus();
+    let res;
+    try { res = await removeNotes(ids, (gone, failed) => { afterText.textContent = `Deleting… ${gone + failed} of ${total}`; }, same); }
+    catch (e) { res = { gone: 0, failed: total }; if (window.console) console.warn('Delete failed:', e); }
+    busy = menu.hold = false;
+    if (!res.failed) {
+      const kept = state.notes.size;
+      forget();
+      say((res.gone ? `Deleted ${count(res.gone)} from the board.` : 'Nothing was deleted.')
+        + (kept ? ` ${count(kept)} added or changed since the export ${kept === 1 ? 'was' : 'were'} kept.` : ''));
+    } else {
+      say(state.readOnly ? 'You can read this board but not change it, so the notes are still here.'
+        : res.gone ? `Deleted ${res.gone} of ${total} notes. The rest couldn’t be deleted.` : 'The notes couldn’t be deleted. Try again.');
+      offer('offer');
+    }
+    const next = after.hidden ? firstRow() : delBtn; if (next) next.focus();
+  });
   pop.addEventListener('click', async e => {
-    const b = e.target.closest('[data-ex]'); if (!b || b.getAttribute('aria-busy') === 'true') return;
+    const b = e.target.closest('[data-ex]'); if (!b || busy || b.getAttribute('aria-busy') === 'true') return;
     const kind = b.dataset.ex;
     if (kind === 'copy') {
-      const textOut = summaryText();
-      try { await navigator.clipboard.writeText(textOut); say('Copied the notes as text.'); }
+      const snap = notesSnap(), textOut = summaryText();
+      try { await navigator.clipboard.writeText(textOut); say('Copied the notes as text.'); exported(snap, 'copy'); }
       catch (err) { menu.show(false); copyFallback('Copy the notes', 'This browser blocked the clipboard. Select the text and copy it.', textOut, btn); }
       return;
     }
@@ -2731,11 +2860,17 @@ function initExport() {
       if (!job.done) say(kind === 'pdf' ? 'Preparing the report…' : 'Preparing the file…');
       const files = await job;
       if (kind === 'pdf' && !files.pdf) { say('The PDF couldn’t be made in this browser. Markdown and copy still work.'); return; }
-      say(await saveFile(`${files.base}.${kind}`, kind === 'pdf' ? files.pdf : files.md));
+      const res = await saveFile(`${files.base}.${kind}`, kind === 'pdf' ? files.pdf : files.md);
+      say(res.msg);
+      if (res.ok && !pop.hidden) exported(files.snap, 'file');
     } catch (err) { say('That export didn’t work. Try again.'); if (window.console) console.warn('Export failed:', err); }
     finally { b.removeAttribute('aria-busy'); }
   });
-  return { stale() { if (pop.hidden) return; clearTimeout(EX.timer); EX.timer = setTimeout(() => { if (!pop.hidden) prepareExport(); }, 500); } };
+  return { stale() {
+    if (pop.hidden) return;
+    if (done && !busy) offer(done.step);
+    clearTimeout(EX.timer); EX.timer = setTimeout(() => { if (!pop.hidden) prepareExport(); }, 500);
+  } };
 }
 
 function boot(hot) {

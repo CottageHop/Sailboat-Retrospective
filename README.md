@@ -18,7 +18,7 @@ A 3D sailboat retrospective board. Pick a part of the scene (wind, sun, anchor, 
 - Anyone who has the link can read, add, edit and delete that board's notes. There is no sign-in.
 - Notes carry no name. People on the board can still see who else is there and which part each person has open, so notes are not anonymous in a small group.
 - Select your name chip to change the name others see or to start a new board. The bare address reopens the board this browser used last.
-- **Export** saves the board as a PDF report or a Markdown file, or copies it as plain text. See [Exporting](#exporting).
+- **Export** saves the board as a PDF report or a Markdown file, or copies it as plain text. Afterwards it offers to delete the exported notes from the board. See [Exporting](#exporting).
 - Drag to look around, scroll or pinch to zoom, and select a part of the scene or the bar at the bottom to open its notes.
 
 ## How it works
@@ -45,6 +45,17 @@ The PDF is built in the page. Each page is drawn on a canvas, so emoji and any s
 
 An export holds the notes and the date. It does not hold the board link, people's names or who wrote what.
 
+### Deleting the notes after an export
+
+Once a file has been saved or shared, or the text has been copied, the Export menu offers to delete the notes that were in that export. Nothing is deleted until someone presses the button and then confirms.
+
+- The notes are deleted for everyone on the board and cannot be brought back, so open the export first. The page cannot see whether a downloaded file really arrived, which is why it asks instead of deleting by itself.
+- Only notes that still read as they did in the export are deleted. A note that someone added or edited after the export stays on the board, and the menu says how many were kept.
+- If some notes cannot be deleted, for example because the connection dropped, they stay on the board. The menu says how many went and offers the rest again.
+- In the Claude version, people who can only view the board are not offered the delete.
+- A deleted note leaves the `retro_notes` table at once. Supabase's [daily backups](https://supabase.com/docs/guides/platform/backups) of the project still hold it until they age out: 7 days on the Pro plan.
+- A board with no notes has no rows in the database. Its link still opens, on an empty board.
+
 ## Configuration
 
 The `SITE` block near the top of the script in `index.html` holds the Supabase project URL and its publishable key:
@@ -69,7 +80,7 @@ To point the site at another Supabase project, run [`supabase/schema.sql`](supab
 - Names, colours and pointer positions come from other people's browsers and are treated as untrusted: names are shown as plain text, colours must be plain colour values, and positions must be three finite numbers.
 - The site is public and needs no sign-in, so anyone can send requests to the Supabase project. Supabase rate limits apply. Keep the organization's spend cap on so unexpected traffic cannot turn into charges.
 - Realtime usage counts against the project's message quota: each broadcast counts once when sent and once for every person who receives it.
-- Boards are kept until someone deletes them. To remove boards nobody has touched for 90 days:
+- Notes are kept until someone deletes them, one at a time or together [after an export](#deleting-the-notes-after-an-export). To remove boards nobody has touched for 90 days:
 
   ```sql
   delete from public.retro_notes
